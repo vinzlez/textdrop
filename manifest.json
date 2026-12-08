@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "TextDrop",
+  "version": "1.0.0",
+  "description": "Lightweight, local-first canned replies with slash commands, keyboard shortcuts, and Material Design 3.",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "TextDrop",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "all_frames": true,
+      "js": [
+        "shared/defaults.js",
+        "shared/storage.js",
+        "content/injector.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "shared/m3-tokens.css",
+        "content/content.css"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "commands": {
+    "open-quick-search": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Open TextDrop Quick-Search Palette"
+    }
+  }
+}

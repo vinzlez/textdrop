@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TextDrop — Settings &amp; Reply Manager</title>
+  <link rel="stylesheet" href="../shared/m3-tokens.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="TextDrop" class="brand-icon">
+        <div>
+          <h1 class="brand-title">TextDrop</h1>
+          <p class="brand-sub">Local-first canned replies &amp; triggers</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="exportBtn" class="btn btn-tonal" type="button">Export JSON</button>
+        <label class="btn btn-outlined file-btn">
+          Import JSON
+          <input id="importFileInput" type="file" accept=".json,application/json" hidden>
+        </label>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left: Reply Library -->
+      <section class="card library-card">
+        <div class="card-header">
+          <div>
+            <h2>Reply Library</h2>
+            <p class="muted">Use <code>{{cursor}}</code> to place the cursor and <code>{{date}}</code> for today's date.</p>
+          </div>
+          <button id="newReplyBtn" class="btn btn-filled" type="button">+ New Reply</button>
+        </div>
+
+        <input id="librarySearch" class="pill-input" type="search" placeholder="Search replies by title, /trigger, or category...">
+
+        <div id="libraryList" class="library-list"></div>
+      </section>
+
+      <!-- Right: Triggers & Site Filter -->
+      <aside class="sidebar">
+        <section class="card">
+          <h2>Triggers &amp; Shortcuts</h2>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Slash Commands</div>
+                <div class="toggle-desc">Type <code>/keyword</code> in any field</div>
+              </div>
+              <input id="toggleSlash" class="m3-switch" type="checkbox">
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Quick-Search Palette</div>
+                <div class="toggle-desc">Global shortcut (<code>Alt+Shift+D</code>)</div>
+              </div>
+              <input id="toggleQuickSearch" class="m3-switch" type="checkbox">
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Direct Hotkeys</div>
+                <div class="toggle-desc"><code>Alt+1</code> .. <code>Alt+9</code> for top pinned replies</div>
+              </div>
+              <input id="toggleNumberHotkeys" class="m3-switch" type="checkbox">
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Toolbar Popup Quick-Paste</div>
+                <div class="toggle-desc">Paste directly into focused field</div>
+              </div>
+              <input id="togglePopupPaste" class="m3-switch" type="checkbox">
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Site Filter</h2>
+          <div class="radio-group">
+            <label class="radio-row">
+              <input type="radio" name="siteFilterMode" value="all">
+              <span>Run on all websites</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="siteFilterMode" value="allowed">
+              <span>Only on allowed domains</span>
+            </label>
+          </div>
+
+          <div id="domainsSection" class="domains-section" hidden>
+            <div class="domain-add">
+              <input id="domainInput" class="outlined-input" type="text" placeholder="e.g. mail.google.com">
+              <button id="addDomainBtn" class="btn btn-tonal" type="button">Add</button>
+            </div>
+            <div id="domainList" class="domain-chips"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Reply Editor Dialog -->
+  <dialog id="replyDialog" class="dialog">
+    <form id="replyForm" class="dialog-form" method="dialog">
+      <h3 id="dialogTitle">New Reply</h3>
+
+      <label class="field">
+        <span>Title</span>
+        <input id="fieldTitle" class="outlined-input" type="text" required placeholder="e.g. Thanks &amp; Follow-up">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Slash Trigger (lowercase)</span>
+          <input id="fieldTrigger" class="outlined-input" type="text" required placeholder="e.g. thanks">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <input id="fieldCategory" class="outlined-input" type="text" placeholder="General">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Body</span>
+        <textarea id="fieldBody" class="outlined-input textarea" rows="6" required placeholder="Type your canned reply..."></textarea>
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <div class="toggle-title">Pinned</div>
+          <div class="toggle-desc">Prioritize for Alt+1..9 hotkeys</div>
+        </div>
+        <input id="fieldPinned" class="m3-switch" type="checkbox">
+      </label>
+
+      <div id="formError" class="form-error" hidden></div>
+
+      <div class="dialog-actions">
+        <button id="cancelDialogBtn" class="btn btn-outlined" type="button">Cancel</button>
+        <button class="btn btn-filled" type="submit">Save Reply</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Import Mode Dialog -->
+  <dialog id="importDialog" class="dialog">
+    <div class="dialog-form">
+      <h3>Import Backup</h3>
+      <p id="importSummary" class="muted"></p>
+      <div class="dialog-actions">
+        <button id="importCancelBtn" class="btn btn-outlined" type="button">Cancel</button>
+        <button id="importMergeBtn" class="btn btn-tonal" type="button">Merge</button>
+        <button id="importOverwriteBtn" class="btn btn-filled" type="button">Overwrite All</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

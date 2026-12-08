@@ -1,0 +1,25 @@
+# OS & Finder / Explorer
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+build/
+*.zip
+*.crx
+*.pem
+
+# Local Environment & Logs
+.env
+.env.local
+*.log
+
+SPEC.md

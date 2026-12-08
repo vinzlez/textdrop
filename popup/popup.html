@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TextDrop</title>
+  <link rel="stylesheet" href="../shared/m3-tokens.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="TextDrop" class="brand-icon">
+        <h1 class="brand-title">TextDrop</h1>
+      </div>
+      <button id="openOptionsBtn" class="icon-btn" type="button" title="Settings & Reply Manager" aria-label="Open Settings">
+        ⚙
+      </button>
+    </header>
+
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" placeholder="Search replies or /trigger..." autofocus>
+    </div>
+
+    <div id="categoryChips" class="chips-row" role="tablist" aria-label="Filter by category"></div>
+
+    <main id="replyList" class="reply-list"></main>
+
+    <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
