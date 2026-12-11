@@ -1,11 +1,13 @@
 (function () {
   'use strict';
 
+  const { DATE_FORMATS } = globalThis.TextDropDefaults;
   const {
     normalizeTrigger,
     getData,
     saveReplies,
     saveSettings,
+    formatDate,
     getOrderedHotkeys,
     validateBackup,
     importBackup
@@ -19,6 +21,7 @@
   const toggleQuickSearch = document.getElementById('toggleQuickSearch');
   const toggleNumberHotkeys = document.getElementById('toggleNumberHotkeys');
   const togglePopupPaste = document.getElementById('togglePopupPaste');
+  const dateFormatSelect = document.getElementById('dateFormatSelect');
   const siteFilterRadios = document.querySelectorAll('input[name="siteFilterMode"]');
   const domainsSection = document.getElementById('domainsSection');
   const domainInput = document.getElementById('domainInput');
@@ -65,6 +68,16 @@
     toggleQuickSearch.checked = settings.quickSearchEnabled;
     toggleNumberHotkeys.checked = settings.numberHotkeysEnabled;
     togglePopupPaste.checked = settings.popupQuickPasteEnabled;
+
+    const now = new Date();
+    dateFormatSelect.innerHTML = '';
+    DATE_FORMATS.forEach((fmt) => {
+      const opt = document.createElement('option');
+      opt.value = fmt;
+      opt.textContent = `${fmt} (${formatDate(fmt, now)})`;
+      dateFormatSelect.appendChild(opt);
+    });
+    dateFormatSelect.value = settings.dateFormat;
 
     siteFilterRadios.forEach((r) => {
       r.checked = r.value === settings.siteFilterMode;
@@ -296,6 +309,7 @@
   toggleQuickSearch.addEventListener('change', () => updateToggle('quickSearchEnabled', toggleQuickSearch.checked));
   toggleNumberHotkeys.addEventListener('change', () => updateToggle('numberHotkeysEnabled', toggleNumberHotkeys.checked));
   togglePopupPaste.addEventListener('change', () => updateToggle('popupQuickPasteEnabled', togglePopupPaste.checked));
+  dateFormatSelect.addEventListener('change', () => updateToggle('dateFormat', dateFormatSelect.value));
 
   siteFilterRadios.forEach((radio) => {
     radio.addEventListener('change', async () => {

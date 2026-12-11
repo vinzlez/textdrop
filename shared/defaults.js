@@ -1,11 +1,14 @@
 (function (global) {
   'use strict';
 
+  const DATE_FORMATS = ['MM/DD/YYYY', 'DD.MM.YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
+
   const DEFAULT_SETTINGS = {
     slashCommandsEnabled: true,
     quickSearchEnabled: true,
     numberHotkeysEnabled: true,
     popupQuickPasteEnabled: true,
+    dateFormat: 'MM/DD/YYYY',
     siteFilterMode: 'all', // 'all' | 'allowed'
     allowedDomains: []
   };
@@ -54,6 +57,7 @@
   ];
 
   global.TextDropDefaults = {
+    DATE_FORMATS,
     DEFAULT_SETTINGS,
     DEFAULT_REPLIES
   };

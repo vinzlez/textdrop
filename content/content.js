@@ -237,7 +237,7 @@
     const slashLen = slashState.slashLen;
     closeSlashMenu();
     if (target) {
-      insertText(target, reply.body, { slashLen });
+      insertText(target, reply.body, { slashLen, dateFormat: settings.dateFormat });
     }
   }
 
@@ -401,7 +401,7 @@
           e.preventDefault();
           e.stopPropagation();
           closePalette();
-          const { text } = resolvePlaceholders(reply.body);
+          const { text } = resolvePlaceholders(reply.body, settings.dateFormat);
           copyToClipboard(text).then((ok) => {
             if (ok) showToast('Copied to clipboard');
           });
@@ -473,7 +473,7 @@
     closePalette();
 
     if (target && isEditable(target)) {
-      insertText(target, reply.body, { savedRange });
+      insertText(target, reply.body, { savedRange, dateFormat: settings.dateFormat });
       return;
     }
 
@@ -534,7 +534,7 @@
           if (reply) {
             e.preventDefault();
             e.stopPropagation();
-            insertText(active, reply.body);
+            insertText(active, reply.body, { dateFormat: settings.dateFormat });
           }
         }
       }
@@ -564,7 +564,8 @@
           : null;
       if (target) {
         const ok = insertText(target, message.text, {
-          savedRange: !isTextInput(target) ? lastRange : null
+          savedRange: !isTextInput(target) ? lastRange : null,
+          dateFormat: settings.dateFormat
         });
         sendResponse({ inserted: ok });
       } else if (window === window.top && !inIframe) {

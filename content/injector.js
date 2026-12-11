@@ -34,8 +34,10 @@
     return isTextInput(el) || Boolean(el && el.isContentEditable);
   }
 
-  function resolvePlaceholders(rawText) {
-    const dateStr = new Date().toLocaleDateString();
+  function resolvePlaceholders(rawText, dateFormat) {
+    const dateStr = global.TextDropStorage
+      ? global.TextDropStorage.formatDate(dateFormat)
+      : new Date().toLocaleDateString();
     let text = String(rawText || '').replace(/\{\{date\}\}/g, dateStr);
     const cursorToken = '{{cursor}}';
     const firstIdx = text.indexOf(cursorToken);
@@ -60,8 +62,8 @@
     }
   }
 
-  function insertIntoInput(el, rawText, slashLen = 0) {
-    const { text, cursorOffset } = resolvePlaceholders(rawText);
+  function insertIntoInput(el, rawText, slashLen = 0, dateFormat = undefined) {
+    const { text, cursorOffset } = resolvePlaceholders(rawText, dateFormat);
     el.focus();
 
     const beforeValue = el.value || '';
@@ -85,8 +87,8 @@
     return true;
   }
 
-  function insertIntoContentEditable(el, rawText, savedRange = null, slashLen = 0) {
-    const { text, cursorOffset } = resolvePlaceholders(rawText);
+  function insertIntoContentEditable(el, rawText, savedRange = null, slashLen = 0, dateFormat = undefined) {
+    const { text, cursorOffset } = resolvePlaceholders(rawText, dateFormat);
     el.focus();
 
     const sel = window.getSelection();
@@ -131,13 +133,13 @@
   }
 
   function insertText(targetEl, rawText, options = {}) {
-    const { slashLen = 0, savedRange = null } = options;
+    const { slashLen = 0, savedRange = null, dateFormat } = options;
     if (!isEditable(targetEl)) return false;
 
     if (isTextInput(targetEl)) {
-      return insertIntoInput(targetEl, rawText, slashLen);
+      return insertIntoInput(targetEl, rawText, slashLen, dateFormat);
     }
-    return insertIntoContentEditable(targetEl, rawText, savedRange, slashLen);
+    return insertIntoContentEditable(targetEl, rawText, savedRange, slashLen, dateFormat);
   }
 
   global.TextDropInjector = {

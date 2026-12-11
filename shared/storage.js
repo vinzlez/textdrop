@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const { DEFAULT_SETTINGS, DEFAULT_REPLIES } = global.TextDropDefaults;
+  const { DATE_FORMATS, DEFAULT_SETTINGS, DEFAULT_REPLIES } = global.TextDropDefaults;
 
   function clone(val) {
     return JSON.parse(JSON.stringify(val));
@@ -46,6 +46,9 @@
         typeof s.popupQuickPasteEnabled === 'boolean'
           ? s.popupQuickPasteEnabled
           : DEFAULT_SETTINGS.popupQuickPasteEnabled,
+      dateFormat: DATE_FORMATS.includes(s.dateFormat)
+        ? s.dateFormat
+        : DEFAULT_SETTINGS.dateFormat,
       siteFilterMode: s.siteFilterMode === 'allowed' ? 'allowed' : 'all',
       allowedDomains: Array.isArray(s.allowedDomains)
         ? s.allowedDomains
@@ -88,6 +91,23 @@
     const clean = mergeSettings(settings);
     await chrome.storage.local.set({ settings: clean });
     return clean;
+  }
+
+  function formatDate(format, date = new Date()) {
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(date.getFullYear());
+    switch (format) {
+      case 'DD.MM.YYYY':
+        return `${dd}.${mm}.${yyyy}`;
+      case 'DD/MM/YYYY':
+        return `${dd}/${mm}/${yyyy}`;
+      case 'YYYY-MM-DD':
+        return `${yyyy}-${mm}-${dd}`;
+      case 'MM/DD/YYYY':
+      default:
+        return `${mm}/${dd}/${yyyy}`;
+    }
   }
 
   function isHostAllowed(hostname, settings) {
@@ -182,6 +202,7 @@
     getData,
     saveReplies,
     saveSettings,
+    formatDate,
     isHostAllowed,
     getOrderedHotkeys,
     validateBackup,

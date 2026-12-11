@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { getData } = globalThis.TextDropStorage;
+  const { getData, formatDate } = globalThis.TextDropStorage;
 
   const searchInput = document.getElementById('searchInput');
   const categoryChips = document.getElementById('categoryChips');
@@ -24,7 +24,7 @@
   }
 
   function resolveForClipboard(rawText) {
-    const dateStr = new Date().toLocaleDateString();
+    const dateStr = formatDate(settings.dateFormat);
     return String(rawText || '')
       .replace(/\{\{date\}\}/g, dateStr)
       .replace(/\{\{cursor\}\}/g, '');
