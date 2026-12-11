@@ -2,6 +2,7 @@
   'use strict';
 
   const DATE_FORMATS = ['MM/DD/YYYY', 'DD.MM.YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
+  const THEME_MODES = ['system', 'light', 'dark'];
 
   const DEFAULT_SETTINGS = {
     slashCommandsEnabled: true,
@@ -9,6 +10,7 @@
     numberHotkeysEnabled: true,
     popupQuickPasteEnabled: true,
     dateFormat: 'MM/DD/YYYY',
+    theme: 'system',
     siteFilterMode: 'all', // 'all' | 'allowed'
     allowedDomains: []
   };
@@ -58,6 +60,7 @@
 
   global.TextDropDefaults = {
     DATE_FORMATS,
+    THEME_MODES,
     DEFAULT_SETTINGS,
     DEFAULT_REPLIES
   };

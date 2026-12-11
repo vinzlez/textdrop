@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { getData, isHostAllowed, getOrderedHotkeys } = globalThis.TextDropStorage;
+  const { getData, isHostAllowed, getOrderedHotkeys, applyTheme } = globalThis.TextDropStorage;
   const { isTextInput, isEditable, resolvePlaceholders, insertText } = globalThis.TextDropInjector;
 
   let replies = [];
@@ -37,6 +37,9 @@
     const data = await getData();
     replies = data.replies;
     settings = data.settings;
+    if (hostEl) {
+      applyTheme(settings.theme, hostEl);
+    }
   }
 
   function ensureShadowRoot() {
@@ -45,6 +48,7 @@
     hostEl.id = 'textdrop-shadow-host';
     hostEl.style.cssText =
       'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;';
+    applyTheme(settings.theme, hostEl);
     shadowRoot = hostEl.attachShadow({ mode: 'open' });
 
     const tokensLink = document.createElement('link');

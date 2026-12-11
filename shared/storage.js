@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const { DATE_FORMATS, DEFAULT_SETTINGS, DEFAULT_REPLIES } = global.TextDropDefaults;
+  const { DATE_FORMATS, THEME_MODES, DEFAULT_SETTINGS, DEFAULT_REPLIES } = global.TextDropDefaults;
 
   function clone(val) {
     return JSON.parse(JSON.stringify(val));
@@ -49,6 +49,9 @@
       dateFormat: DATE_FORMATS.includes(s.dateFormat)
         ? s.dateFormat
         : DEFAULT_SETTINGS.dateFormat,
+      theme: THEME_MODES.includes(s.theme)
+        ? s.theme
+        : DEFAULT_SETTINGS.theme,
       siteFilterMode: s.siteFilterMode === 'allowed' ? 'allowed' : 'all',
       allowedDomains: Array.isArray(s.allowedDomains)
         ? s.allowedDomains
@@ -196,6 +199,16 @@
     return { replies: merged, settings: nextSettings };
   }
 
+  function applyTheme(theme, targetEl) {
+    const el = targetEl || (typeof document !== 'undefined' ? document.documentElement : null);
+    if (!el) return;
+    if (theme === 'light' || theme === 'dark') {
+      el.setAttribute('data-theme', theme);
+    } else {
+      el.removeAttribute('data-theme');
+    }
+  }
+
   global.TextDropStorage = {
     normalizeTrigger,
     ensureInitialized,
@@ -206,6 +219,7 @@
     isHostAllowed,
     getOrderedHotkeys,
     validateBackup,
-    importBackup
+    importBackup,
+    applyTheme
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

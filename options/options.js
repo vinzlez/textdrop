@@ -10,7 +10,8 @@
     formatDate,
     getOrderedHotkeys,
     validateBackup,
-    importBackup
+    importBackup,
+    applyTheme
   } = globalThis.TextDropStorage;
 
   const librarySearch = document.getElementById('librarySearch');
@@ -22,6 +23,7 @@
   const toggleNumberHotkeys = document.getElementById('toggleNumberHotkeys');
   const togglePopupPaste = document.getElementById('togglePopupPaste');
   const dateFormatSelect = document.getElementById('dateFormatSelect');
+  const themeButtons = document.querySelectorAll('#themeControl .segmented-btn');
   const siteFilterRadios = document.querySelectorAll('input[name="siteFilterMode"]');
   const domainsSection = document.getElementById('domainsSection');
   const domainInput = document.getElementById('domainInput');
@@ -64,6 +66,13 @@
   }
 
   function renderSettings() {
+    applyTheme(settings.theme);
+    themeButtons.forEach((btn) => {
+      const selected = btn.dataset.themeValue === settings.theme;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-checked', String(selected));
+    });
+
     toggleSlash.checked = settings.slashCommandsEnabled;
     toggleQuickSearch.checked = settings.quickSearchEnabled;
     toggleNumberHotkeys.checked = settings.numberHotkeysEnabled;
@@ -310,6 +319,16 @@
   toggleNumberHotkeys.addEventListener('change', () => updateToggle('numberHotkeysEnabled', toggleNumberHotkeys.checked));
   togglePopupPaste.addEventListener('change', () => updateToggle('popupQuickPasteEnabled', togglePopupPaste.checked));
   dateFormatSelect.addEventListener('change', () => updateToggle('dateFormat', dateFormatSelect.value));
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextTheme = btn.dataset.themeValue;
+      if (!nextTheme || nextTheme === settings.theme) return;
+      settings = await saveSettings({ ...settings, theme: nextTheme });
+      renderSettings();
+      showSnackbar('Theme updated');
+    });
+  });
 
   siteFilterRadios.forEach((radio) => {
     radio.addEventListener('change', async () => {

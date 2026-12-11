@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { getData, formatDate } = globalThis.TextDropStorage;
+  const { getData, formatDate, applyTheme } = globalThis.TextDropStorage;
 
   const searchInput = document.getElementById('searchInput');
   const categoryChips = document.getElementById('categoryChips');
@@ -156,6 +156,7 @@
     const data = await getData();
     replies = data.replies;
     settings = data.settings;
+    applyTheme(settings.theme);
     renderChips();
     renderList();
   }
