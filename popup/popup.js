@@ -136,7 +136,11 @@
 
     try {
       await navigator.clipboard.writeText(resolveForClipboard(reply.body));
-      showSnackbar(`Copied "${reply.title}" to clipboard`);
+      showSnackbar(
+        settings.popupQuickPasteEnabled
+          ? 'Copied to clipboard \u2014 press Ctrl+V to paste'
+          : `Copied "${reply.title}" to clipboard`
+      );
     } catch {
       showSnackbar('Could not paste or copy reply');
     }

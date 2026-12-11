@@ -2,7 +2,7 @@
   'use strict';
 
   const { getData, isHostAllowed, getOrderedHotkeys } = globalThis.TextDropStorage;
-  const { isTextInput, isEditable, insertText } = globalThis.TextDropInjector;
+  const { isTextInput, isEditable, resolvePlaceholders, insertText } = globalThis.TextDropInjector;
 
   let replies = [];
   let settings = {};
@@ -31,6 +31,7 @@
   // Last known editable element in this frame
   let lastEditable = null;
   let lastRange = null;
+  let toastTimer = null;
 
   async function loadState() {
     const data = await getData();
@@ -57,7 +58,10 @@
     const container = document.createElement('div');
     container.id = 'td-root';
 
-    shadowRoot.append(tokensLink, contentLink, container);
+    const toastContainer = document.createElement('div');
+    toastContainer.id = 'td-toast-root';
+
+    shadowRoot.append(tokensLink, contentLink, container, toastContainer);
     (document.documentElement || document.body).appendChild(hostEl);
     return shadowRoot;
   }
@@ -70,6 +74,56 @@
     if (!shadowRoot) return;
     const container = shadowRoot.getElementById('td-root');
     if (container) container.innerHTML = '';
+  }
+
+  async function copyToClipboard(text) {
+    const value = String(text ?? '');
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch {
+      // Fallback to textarea + execCommand('copy')
+    }
+
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position: fixed; top: -9999px; left: -9999px; opacity: 0;';
+      (document.body || document.documentElement).appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function showToast(message) {
+    const root = ensureShadowRoot().getElementById('td-toast-root');
+    if (!root) return;
+    root.innerHTML = '';
+
+    const toast = document.createElement('div');
+    toast.className = 'td-toast';
+    toast.textContent = message;
+    root.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.classList.add('is-visible');
+    });
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+      setTimeout(() => {
+        if (toast.parentNode === root) toast.remove();
+      }, 160);
+    }, 2400);
   }
 
   function saveSelectionIfEditable(el) {
@@ -300,9 +354,15 @@
       }
 
       paletteState.matches.forEach((reply, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'td-slash-item' + (idx === paletteState.activeIndex ? ' is-active' : '');
+        const row = document.createElement('div');
+        row.setAttribute('role', 'button');
+        row.tabIndex = -1;
+        row.className =
+          'td-slash-item td-palette-item' +
+          (idx === paletteState.activeIndex ? ' is-active' : '');
+
+        const main = document.createElement('div');
+        main.className = 'td-palette-item-main';
 
         const top = document.createElement('div');
         top.className = 'td-slash-item-top';
@@ -321,12 +381,38 @@
         preview.className = 'td-slash-preview';
         preview.textContent = reply.body.replace(/\s+/g, ' ').trim();
 
-        btn.append(top, preview);
-        btn.addEventListener('mousedown', (e) => {
+        main.append(top, preview);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'td-copy-btn';
+        copyBtn.title = 'Copy to clipboard';
+        copyBtn.setAttribute('aria-label', 'Copy to clipboard');
+        copyBtn.innerHTML =
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
+          '<path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>' +
+          '</svg>';
+
+        copyBtn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+        copyBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closePalette();
+          const { text } = resolvePlaceholders(reply.body);
+          copyToClipboard(text).then((ok) => {
+            if (ok) showToast('Copied to clipboard');
+          });
+        });
+
+        row.append(main, copyBtn);
+        row.addEventListener('mousedown', (e) => {
           e.preventDefault();
           applyPaletteSelection(reply);
         });
-        list.appendChild(btn);
+        list.appendChild(row);
       });
 
       const activeItem = list.querySelector('.is-active');
@@ -392,7 +478,9 @@
     }
 
     // Fallback for iframe-focused editors when palette is rendered in top frame
-    chrome.runtime.sendMessage({ type: 'TEXTDROP_RELAY_INSERT', text: reply.body }).catch(() => {});
+    chrome.runtime
+      .sendMessage({ type: 'TEXTDROP_RELAY_INSERT', text: reply.body })
+      .catch(() => {});
   }
 
   function handleKeydown(e) {
@@ -468,13 +556,18 @@
         return false;
       }
       const active = document.activeElement;
-      const target = isEditable(active) ? active : document.hasFocus() ? lastEditable : null;
-      if (target && isEditable(target)) {
+      const inIframe = active && active.tagName === 'IFRAME';
+      const target = isEditable(active)
+        ? active
+        : !inIframe && lastEditable && lastEditable.isConnected && isEditable(lastEditable)
+          ? lastEditable
+          : null;
+      if (target) {
         const ok = insertText(target, message.text, {
           savedRange: !isTextInput(target) ? lastRange : null
         });
         sendResponse({ inserted: ok });
-      } else {
+      } else if (window === window.top && !inIframe) {
         sendResponse({ inserted: false });
       }
       return false;

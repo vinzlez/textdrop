@@ -64,14 +64,18 @@
     const { text, cursorOffset } = resolvePlaceholders(rawText);
     el.focus();
 
-    const value = el.value || '';
-    const selEnd = typeof el.selectionEnd === 'number' ? el.selectionEnd : value.length;
+    const beforeValue = el.value || '';
+    const selEnd = typeof el.selectionEnd === 'number' ? el.selectionEnd : beforeValue.length;
     const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : selEnd;
     const replaceStart = Math.max(0, selStart - slashLen);
 
-    const nextValue = value.slice(0, replaceStart) + text + value.slice(selEnd);
+    const nextValue = beforeValue.slice(0, replaceStart) + text + beforeValue.slice(selEnd);
     setNativeValue(el, nextValue);
     el.dispatchEvent(new Event('input', { bubbles: true }));
+
+    if (nextValue !== beforeValue && (el.value || '') === beforeValue) {
+      return false;
+    }
 
     const nextCursor =
       cursorOffset !== null ? replaceStart + cursorOffset : replaceStart + text.length;
@@ -105,7 +109,16 @@
       }
     }
 
-    document.execCommand('insertText', false, text);
+    const beforeText = el.textContent || '';
+    const execOk = document.execCommand('insertText', false, text);
+    const afterText = el.textContent || '';
+
+    if (
+      (!execOk && afterText === beforeText) ||
+      (slashLen === 0 && text.length > 0 && afterText === beforeText)
+    ) {
+      return false;
+    }
 
     if (cursorOffset !== null && cursorOffset < text.length && typeof sel.modify === 'function') {
       const stepsBack = text.length - cursorOffset;
