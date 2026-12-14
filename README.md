@@ -1,11 +1,11 @@
 # TextDrop
 
-A lightweight, local-first Manifest V3 Chrome extension for canned replies—styled with Material Design 3 tokens, with no login, no cloud tracking, and zero external dependencies.
+A lightweight, local-first Manifest V3 Chrome extension for canned replies—styled with Material Design 3, with no login, no cloud tracking, and zero external dependencies.
 
 ## Features
 
-- **Slash Commands**: Type `/keyword` in any `<input>`, `<textarea>`, or `contenteditable` field (including iframes) to open a floating autocomplete menu (`ArrowUp`/`ArrowDown`, `Enter`/`Tab`, `Esc`).
-- **Quick-Search Palette**: Press `Alt+Shift+D` anywhere to open a centered search modal and insert any reply.
+- **Slash Commands**: Type `/keyword` in any `<input>`, `<textarea>`, or `contenteditable` field to open a floating autocomplete menu (`ArrowUp`/`ArrowDown`, `Enter`/`Tab`, `Esc`).
+- **Quick-Search Palette**: Press `Alt+Shift+D` anywhere to open a centered search modal and insert any reply. (May not work when there isn't a valid text field - functionality will be updated in the future)
 - **Direct Hotkeys**: Optional `Alt+1` through `Alt+9` shortcuts to paste your top 9 pinned/ordered replies.
 - **Toolbar Popup**: Click the TextDrop icon for instant search, category filter chips, and one-click paste (with automatic clipboard fallback and snackbar confirmation when no field is focused).
 - **Placeholders**: Supports `{{cursor}}` (cursor placement after insert) and `{{date}}` (current localized date).
@@ -19,7 +19,7 @@ A lightweight, local-first Manifest V3 Chrome extension for canned replies—sty
 
 ## Chrome Web Store
 
-- **Chrome Web Store**: _Coming soon_
+- **Chrome Web Store**: [TextDrop: Canned Replies & Snippets](https://chromewebstore.google.com/detail/fbjkddnclfdmoljlaboikfhpaoblhega)
 
 ## Local Development & Testing
 
