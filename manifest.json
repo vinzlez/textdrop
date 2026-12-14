@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TextDrop: Canned Replies & Snippets",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lightweight, local-first canned replies with slash commands, keyboard shortcuts, and Material Design 3.",
   "permissions": [
     "storage"
