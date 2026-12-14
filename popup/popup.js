@@ -112,37 +112,11 @@
   }
 
   async function handleReplyClick(reply) {
-    let inserted = false;
-
-    if (settings.popupQuickPasteEnabled) {
-      try {
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        if (tab && tab.id) {
-          const res = await chrome.tabs.sendMessage(tab.id, {
-            type: 'TEXTDROP_INSERT_TEXT',
-            text: reply.body
-          });
-          inserted = Boolean(res && res.inserted);
-        }
-      } catch {
-        inserted = false;
-      }
-    }
-
-    if (inserted) {
-      window.close();
-      return;
-    }
-
     try {
       await navigator.clipboard.writeText(resolveForClipboard(reply.body));
-      showSnackbar(
-        settings.popupQuickPasteEnabled
-          ? 'Copied to clipboard \u2014 press Ctrl+V to paste'
-          : `Copied "${reply.title}" to clipboard`
-      );
+      showSnackbar(`Copied "${reply.title}" to clipboard`);
     } catch {
-      showSnackbar('Could not paste or copy reply');
+      showSnackbar('Could not copy reply');
     }
   }
 
